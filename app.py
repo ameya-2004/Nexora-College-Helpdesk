@@ -171,6 +171,7 @@ DEFAULTS = {
     "doc_registry": [],       # list of {"name":..., "category":..., "pages":...}
     "kb_built_at": None,
     "admin_unlocked": ADMIN_PASSCODE == "",  # if no passcode set, admin tab is open
+    "auto_load_attempted": False,  # so we only try auto-loading once per session
 }
 for key, value in DEFAULTS.items():
     if key not in st.session_state:
@@ -544,7 +545,20 @@ def get_answer_and_sources(question):
  
  
 # ============================================================
-# 7. Build the Streamlit interface
+# 7. Auto-load a knowledge base on first run, so the app is never
+#    empty on startup. Tries a previously-saved FAISS index first
+#    (fast), then falls back to building from the bundled sample
+#    documents. Runs at most once per session.
+# ============================================================
+if not st.session_state.auto_load_attempted and st.session_state.retriever is None:
+    st.session_state.auto_load_attempted = True
+    if Path(KB_STORE_DIR).exists():
+        load_knowledge_base_from_disk()
+    elif Path(SAMPLE_DOCS_DIR).exists():
+        load_sample_knowledge_base(append=False)
+ 
+# ============================================================
+# 8. Build the Streamlit interface
 # ============================================================
 inject_custom_css()
  
@@ -679,4 +693,3 @@ if question:
     st.session_state.chat_history.append(
         {"role": "assistant", "content": answer, "sources": sources}
     )
- 
