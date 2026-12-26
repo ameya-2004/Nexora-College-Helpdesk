@@ -1,10 +1,6 @@
-Text
-Requirements
- · TXT
 streamlit>=1.38
 python-dotenv>=1.0
 groq>=0.11
-huggingface_hub>=0.24
 langchain-community>=0.3
 langchain-huggingface>=0.1
 langchain-text-splitters>=0.3
